@@ -2,6 +2,13 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.3.0 – 26.12.2026
+
+- Töne beim Spielen: Austeilen, Ziehen, Aufdecken, Ablegen, Swap, Cabo-Ruf, Rundenende und Sieg
+- An mehreren Handys meldet ein kurzer Klang, dass du dran bist
+- Ton abschaltbar in den Optionen und im Pausenmenü
+- Behoben: kleiner Strich im Motiv der achten Person
+
 ## 2.2.0 – 26.12.2026
 
 - Neuer, klarer Look nach dem Vorbild der Karten: helle Farbflächen, runde Schreibschrift, plastische Motive
