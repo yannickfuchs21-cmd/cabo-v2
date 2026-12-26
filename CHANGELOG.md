@@ -1,0 +1,37 @@
+# Versionen
+
+Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
+
+## 2.2.0 – 26.12.2026
+
+- Neuer, klarer Look nach dem Vorbild der Karten: helle Farbflächen, runde Schreibschrift, plastische Motive
+- Spielstand: Pro Person wächst eine Karte bis zur Grenze
+- Muster, Goldlinien und dunkle Flächen sind weg, neues App-Icon
+
+## 2.1.0 – 26.12.2026
+
+- Eleganterer Look: Aubergine und feine Goldlinien, abgeleitet von der Kartenrückseite
+- Spielstand mit geschliffenen Steinen statt Kugeln, neue Farben für die Personen
+- Kantige, ruhige Knöpfe und Felder, neue Schriften, neues App-Icon
+
+## 2.0.0 – 26.12.2026
+
+- Neues Design: Kugelbahnen als Spielstand, plastische Karten von 0 bis 13, neue Schriften und Farben
+- Alle Karten lassen sich in den Regeln groß ansehen
+- Statistik auch mit mehr als zwei Personen gut lesbar
+- Getrennter Speicher, damit beide Apps nebeneinander laufen
+
+## 1.0.1 – 26.12.2026
+
+- Behoben: Das Diagramm in der Statistik lag über der Tabelle
+- Behoben: Nach einem Besuch der Statistik fehlten die Kartenanimationen
+
+## 1.0.0 – 26.12.2026
+
+- Punkte eintragen, Statistik, Archiv, Export und Sicherung
+- Cabo spielen: an einem Handy, an mehreren Handys per Link oder gegen den Computer
+- Gleiche Karten nacheinander aufdecken und zusammen tauschen
+- Animationen beim Aufdecken, Tauschen und Swap
+- Am Anfang angesehene Karten sind für alle markiert
+- Deutlicher Hinweis, wenn Cabo gerufen wurde
+- Versionsnummer in den Optionen
