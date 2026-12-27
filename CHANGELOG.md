@@ -2,6 +2,11 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.5.2 – 27.12.2026
+
+- Austeilen klingt leiser und weicher: ein Wischen, wenn eine Karte den Stapel verlässt
+- Bewegung und Ton gleichen sich laufend ab, nicht nur am Anfang
+
 ## 2.5.1 – 27.12.2026
 
 - Behoben: Töne und Kartenbewegung laufen gleichzeitig. Jede Karte klingt, wenn sie liegt, auch beim Austeilen
