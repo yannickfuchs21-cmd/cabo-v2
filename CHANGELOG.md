@@ -2,6 +2,10 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.5.1 – 27.12.2026
+
+- Behoben: Töne und Kartenbewegung laufen gleichzeitig. Jede Karte klingt, wenn sie liegt, auch beim Austeilen
+
 ## 2.5.0 – 27.12.2026
 
 - Beim Eintragen der Punkte steht oben neben der Runde, wer anfängt
