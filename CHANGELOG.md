@@ -2,6 +2,12 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.4.0 – 27.12.2026
+
+- Mit sechs Karten siehst du dir am Anfang drei Karten an, mit vier weiterhin zwei
+- Wer in einer Runde die meisten Punkte bekommt, fängt die nächste an. Wer das ist, steht am Rundenende
+- Der Ton beim Austeilen ist weg
+
 ## 2.3.0 – 26.12.2026
 
 - Töne beim Spielen: Austeilen, Ziehen, Aufdecken, Ablegen, Swap, Cabo-Ruf, Rundenende und Sieg
