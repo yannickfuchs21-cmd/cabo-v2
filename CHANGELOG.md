@@ -2,6 +2,11 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.5.3 – 27.12.2026
+
+- Tisch und Rundenende passen auch in Safari auf kleineren iPhones ohne Scrollen auf den Bildschirm
+- Beim Spielstart ist der Startknopf immer zu sehen
+
 ## 2.5.2 – 27.12.2026
 
 - Austeilen klingt leiser und weicher: ein Wischen, wenn eine Karte den Stapel verlässt

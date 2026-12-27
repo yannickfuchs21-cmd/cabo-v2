@@ -19,6 +19,9 @@
 @font-face{font-family:'Instrument Sans';font-weight:600;font-display:swap;src:url(fonts/text-600.woff2) format('woff2')}
 @font-face{font-family:'Ms Madi';font-weight:400;font-display:swap;src:url(fonts/schrift.woff2) format('woff2')}
 
+/* Ein Hundertstel der sichtbaren Höhe. In Safari misst app.js selbst nach, weil dvh dort je nach Version nicht stimmt oder fehlt */
+:root{--vh:1vh}
+@supports(height:1dvh){:root{--vh:1dvh}}
 /* Aus den Karten abgeleitet: pro Fläche ein Farbton mit weichem Licht von oben links, der Schriftton
    derselben Farbe, die runde Schreibschrift für große Zahlen und ein plastisches Motiv. Sonst nichts. */
 :root{color-scheme:light;
@@ -102,8 +105,9 @@ background:radial-gradient(130% 260px at 0 0,var(--pl) 0,transparent 100%),var(-
 .dicht{--zf:36px;--basis:68px}.dicht .bal{padding:8px 6px;border-radius:9px 9px 0 0}.dicht .luft{gap:5px;inset-inline:12px}.dicht .bal b{font-size:12.5px}
 
 /* Punkte eintragen */
-.fold{min-height:calc(100dvh - var(--nav));display:flex;flex-direction:column}
-.fold .sky{flex:1;min-height:clamp(250px,37dvh,350px)}
+.fold{min-height:calc(calc(var(--vh)*100) - var(--nav));display:flex;flex-direction:column}
+.fold .sky{flex:1;min-height:210px}
+@media(max-height:600px){.fold .sky{--zf:58px;--basis:86px;min-height:148px}.fold .luft{top:58px}}
 .eintrag{padding:14px 18px 10px;display:grid;gap:10px;max-width:560px;width:100%;margin:0 auto}
 .felder{display:grid;gap:8px 10px;grid-template-columns:repeat(var(--sp,2),minmax(0,1fr))}
 .felder>div{display:grid;gap:8px}
@@ -224,8 +228,8 @@ body.spielt{background:#D8CFE3}
 body.spielt nav{display:none}
 body.spielt main{padding-bottom:0}
 .tisch>header,.tisch .hand,.mitte,.sag{width:100%;max-width:540px;margin-inline:auto}
-.tisch{--w:min(17vw,7.7dvh,84px);--mw:min(19vw,8.6dvh,88px);min-height:max(100dvh,520px);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--flieder)}
-.tisch.eng{--w:min(13.4vw,6.9dvh,72px)}
+.tisch{--w:calc(min(17vw,calc(var(--vh)*7.7),84px)*var(--f,1));--mw:calc(min(19vw,calc(var(--vh)*8.6),88px)*var(--f,1));min-height:calc(var(--vh)*100);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--flieder)}
+.tisch.eng{--w:calc(min(13.4vw,calc(var(--vh)*6.9),72px)*var(--f,1))}
 .netz{font-size:15px;font-weight:600;margin-left:auto}
 .tisch header{display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 18px}
 .tisch header h1{font-size:18px;white-space:nowrap}
@@ -272,15 +276,15 @@ body.spielt main{padding-bottom:0}
 .btn.cabo{background:var(--wein);color:var(--creme);font:400 36px/1 var(--s)!important;-webkit-text-stroke:.7px currentColor;max-width:180px}
 .eng>.hand .k.wahl,.eng .see .k.wahl{transform:none}
 .eng .mark{font-size:13px;padding:2px 4px 3px}
-@media(max-height:700px){.tisch{--w:min(17vw,7.1dvh,84px)}.tisch.eng{--w:min(13.4vw,6.1dvh,72px)}.sag{min-height:122px}.sag h2{font-size:19px}.sag p{font-size:15px;min-height:38px}.knoepfe .btn{min-height:46px}.see{gap:9px;padding-bottom:calc(11px + env(safe-area-inset-bottom))}.tisch header button{min-height:40px}}
+@media(max-height:700px){.tisch{--w:calc(min(17vw,calc(var(--vh)*7.1),84px)*var(--f,1))}.tisch.eng{--w:calc(min(13.4vw,calc(var(--vh)*6.1),72px)*var(--f,1))}.sag{min-height:122px}.sag h2{font-size:19px}.sag p{font-size:15px;min-height:38px}.knoepfe .btn{min-height:46px}.see{gap:9px;padding-bottom:calc(11px + env(safe-area-inset-bottom))}.tisch header button{min-height:40px}}
 @media(max-height:600px){.mitte{padding:4px 14px 10px;min-height:calc(var(--mw)*1.8 + 14px)}.sag{min-height:112px}}
 
 /* Rundenende */
 .ende>:not(.sky){max-width:720px;margin-inline:auto}
-.ende{background:var(--bg);min-height:100dvh;padding-bottom:96px}
+.ende{background:var(--bg);min-height:calc(var(--vh)*100);padding-bottom:96px;display:flex;flex-direction:column}.ende>:not(.sky){width:100%}
 body.fertig{background:var(--bg)}
 .ende .k.luecke{border-color:var(--rand)}
-.ende .sky{height:min(44dvh,360px);min-height:300px}
+.ende .sky{flex:1 0 300px;max-height:max(300px,min(calc(var(--vh)*44),360px))}
 .ende .text{padding:20px 20px 0}
 .ende .text h1{font-size:50px}
 .haende{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,172px),1fr));gap:24px 16px;padding:22px 20px 0}
@@ -291,7 +295,7 @@ body.fertig{background:var(--bg)}
 .unten .main{flex:1}
 
 /* Fenster */
-dialog{border:0;padding:0;width:min(100%,520px);max-width:none;max-height:min(88dvh,760px);margin:auto auto 0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog{border:0;padding:0;width:min(100%,520px);max-width:none;max-height:min(calc(var(--vh)*88),760px);margin:auto auto 0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(42,38,80,.5)}
 dialog[open]{animation:hoch .26s ease-out}
 @keyframes hoch{from{transform:translateY(40px);opacity:0}}
@@ -314,14 +318,14 @@ dialog[open]{animation:hoch .26s ease-out}
 .alle{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:10px}
 .alle .k{--w:100%;width:100%}
 .karteg{display:grid;justify-items:center;gap:16px;text-align:center}
-.karteg img{width:min(74vw,330px,34dvh);aspect-ratio:5/7;border-radius:6%/4.3%;box-shadow:0 16px 34px rgba(18,6,30,.38)}
+.karteg img{width:min(74vw,330px,calc(var(--vh)*34));aspect-ratio:5/7;border-radius:6%/4.3%;box-shadow:0 16px 34px rgba(18,6,30,.38)}
 .mut a{color:var(--ink);font-weight:600}
 
 #toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);padding:9px 10px 9px 18px;min-height:52px;border-radius:var(--r);background:var(--ink);color:#fff;font-weight:600;box-shadow:0 10px 30px rgba(42,38,80,.35)}
 #toast span:last-of-type{padding-right:8px}
 #toast button{min-height:40px;border:0;border-radius:var(--r);padding:0 14px;background:rgba(255,255,255,.18);color:#fff;font-weight:600}
 #banner{background:#FBF2C4;padding:10px 16px;text-align:center;font-weight:600}
-.lade{min-height:60dvh;display:grid;place-items:center;color:var(--mut)}
+.lade{min-height:calc(var(--vh)*60);display:grid;place-items:center;color:var(--mut)}
 
 @media(min-width:900px){
 :root{--nav:0px}
@@ -330,7 +334,7 @@ nav a{flex-direction:row;gap:9px;font-size:15px;padding:0 20px;min-height:60px}
 nav a[aria-current]::before{top:auto;bottom:-1px}
 main{padding-bottom:40px}
 .in{max-width:900px}
-.fold{flex-direction:row;min-height:min(680px,calc(100dvh - 62px))}
+.fold{flex-direction:row;min-height:min(680px,calc(calc(var(--vh)*100) - 62px))}
 .fold .sky{flex:1.25}.fold #eintrag{flex:1;display:grid;align-content:center}
 .sky{--zf:120px;--basis:146px}.sky.eng{--zf:92px;--basis:116px}.sky.vier{--zf:72px;--basis:100px}.sky.dicht{--zf:52px;--basis:84px}.fold .luft{inset-inline:28px}.fold .bal b{font-size:17px}
 .gitter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
@@ -347,6 +351,18 @@ dialog{margin:auto;border-radius:18px}
 /* Beim Austeilen noch keine Karten antippen */
 .gibt .tisch .hand{pointer-events:none}
 #toast button{flex:none}
+/* Rundenende auf niedrigen Bildschirmen: alles kompakter, damit die Karten ohne Scrollen zu sehen sind (passe() in app.js) */
+.ende.knapp .sky{flex-basis:186px;--zf:58px;--basis:86px}.ende.knapp .sky.vier{flex-basis:160px;--zf:38px;--basis:66px}.ende.knapp .luft{top:58px}
+.ende.knapp{padding-bottom:88px}.ende.knapp .text{padding-top:14px}.ende.knapp .text h1{font-size:38px}.ende.knapp .text p{font-size:15px;line-height:1.35;margin-top:4px!important}
+.ende.knapp .haende{padding-top:14px;gap:12px 14px}.ende.knapp .haende p{margin-bottom:5px;font-size:14px;line-height:1.3}.ende.knapp .haende p b{font-size:16px}
+.ende.knapp .haende.drei{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ende.knapp .unten{padding-block:9px calc(10px + env(safe-area-inset-bottom))}
+/* Spielstart: Der Startknopf bleibt über der Navigation stehen */
+.startleiste{position:sticky;bottom:var(--nav);z-index:3;margin:0 -20px;padding:10px 20px;background:linear-gradient(transparent,var(--bg) 10px)}
+.startleiste .btn{width:100%}
+@media(max-height:760px){.kopf.mitk{padding:16px 0 18px}}
+@media(min-width:900px){.startleiste{position:static;margin:0;padding:0;background:none}}
+@media(max-height:600px){.ende.knapp .sky{flex-basis:148px;--zf:44px;--basis:78px}.ende.knapp .text h1{font-size:32px}}
+.ende.reihe .reihen{--c:var(--alle)!important;--w:calc((43vw - 24px)/var(--alle)*var(--f,1))!important}
 </style>
 </head>
 <body>
@@ -782,7 +798,7 @@ const mz=(n,e,m)=>`${fmt(n,0)} ${n===1?e:m}`;
 const DEF_RULES={penalty:5,limit:100,reset:true,kamikaze:true};
 /* Lokale Fassung: speichert nur auf dem Gerät, siehe build.py */
 const LOKAL=!!window.CABO_LOKAL;
-const VERSION='2.5.2';
+const VERSION='2.5.3';
 const NEUE_APP='https://yannickfuchs21-cmd.github.io/cabo-punkte/';
 const NOTE_NAME='Cabo App-Spiele';
 const VIEWS=['punkte','statistik','archiv','spielen','optionen'];
@@ -1174,7 +1190,7 @@ function renderLobby(el){
   const siege={};S.plays.forEach(p=>p.winners.forEach(i=>{const n=p.seats[i].name;siege[n]=(siege[n]||0)+1}));
   const max=4,frei=max-k.sel.length;k.bots=Math.min(k.bots,frei);if(k.sel.length===1&&!k.bots)k.bots=1;if(!k.sel.length)k.bots=0;
   el.innerHTML=`<div class="kopf k8 mitk"><div class="faecher" aria-hidden="true">${[4,0,2].map(v=>`<div class="k">${use(v)}</div>`).join('')}</div><div class="in"><h1>Cabo spielen</h1><p>${LOKAL?'Mit euren Hausregeln, an einem Handy, an mehreren oder gegen den Computer.':'Mit euren Hausregeln, an einem Handy oder gegen den Computer.'}</p><div style="margin-top:12px"><button class="btn" data-a="regeln">So geht’s</button></div></div></div>
-  <div class="in" style="display:grid;gap:22px;padding-top:22px;padding-bottom:30px">
+  <div class="in" style="display:flex;flex-direction:column;gap:22px;padding-top:22px;padding-bottom:30px">
   ${m?`<div class="weiter"><div><h2>Eure Partie läuft noch</h2><p>${m.seats.map((s,i)=>`${esc(s.name)} ${m.totals[i]}`).join(', ')}, Runde ${m.round.no}, ${m.hand} Karten${netzMerk(m)?', jede Person am eigenen Handy':''}</p></div><div class="btns"><button class="btn main" style="flex:1" data-a="pweiter">Weiterspielen</button><button class="btn" data-a="pende">Partie verwerfen</button></div></div>`:''}
   ${m?'<h2>Neue Partie</h2>':''}
   ${LOKAL?`<div class="f"><b>Handys</b><div class="seg">${[[0,'Ein Handy für alle'],[1,'Jede Person eins']].map(([v,t])=>`<button type="button" data-a="handys" data-v="${v}" aria-pressed="${!!k.netz===!!v}">${t}</button>`).join('')}</div>${k.netz&&k.sel.length<2?'<p class="mut">Wähle dafür mindestens zwei Personen aus.</p>':''}</div>`:`<p class="mut">An mehreren Handys spielt ihr in der neuen App: <a href="${NEUE_APP}" target="_blank" rel="noopener">${NEUE_APP.slice(8,-1)}</a></p>`}
@@ -1182,7 +1198,7 @@ function renderLobby(el){
   <div class="f"><b>Computer dazu</b><div class="seg">${[0,1,2,3].map(n=>`<button type="button" data-a="bots" data-n="${n}" aria-pressed="${k.bots===n}" ${n>frei||(n===0&&k.sel.length<2)?'disabled style="opacity:.4"':''}>${n||'Keiner'}</button>`).join('')}</div>
   ${k.bots?`<div class="seg">${[['locker','Spielt locker'],['stark','Spielt stark']].map(([v,t])=>`<button type="button" data-a="stufe" data-v="${v}" aria-pressed="${k.level===v}">${t}</button>`).join('')}</div>`:''}</div>
   ${LOKAL&&k.netz&&k.sel.length>1?`<div class="f"><b>Wer bist du?</b><div class="seg">${k.sel.map(id=>`<button type="button" data-a="ichbin" data-id="${esc(id)}" aria-pressed="${ichId(k)===id}">${esc(pName(id))}</button>`).join('')}</div></div><p class="mut">Du eröffnest den Tisch und teilst aus. Alle anderen bekommen einen Link und spielen im Browser mit, ohne Konto und ohne Installation. Dafür brauchen alle Internet.</p>`:k.sel.length>1?'<p class="mut">Legt das Handy offen zwischen euch. Nur um eine Karte anzusehen, nimmst du es kurz hoch und hältst den Knopf gedrückt. Beim Loslassen ist alles wieder verdeckt.</p>':`<label class="chk"><input type="checkbox" id="help" ${k.help?'checked':''}><span><b>Merkhilfe</b><small>Karten, die du schon gesehen hast, zeigen ihre Zahl. Gut für die ersten Runden.</small></span></label>`}
-  <button class="btn main" data-a="pstart">${LOKAL&&k.netz&&k.sel.length>1?'Tisch eröffnen':'Karten austeilen'}</button>
+  <div class="${m?'':'startleiste'}"><button class="btn main" style="width:100%" data-a="pstart">${LOKAL&&k.netz&&k.sel.length>1?'Tisch eröffnen':'Karten austeilen'}</button></div>
   ${S.plays.length?`<div><h2 style="margin:10px 0 6px">Gespielte Partien</h2><p class="mut" style="font-size:15px;margin-bottom:10px">Siege: ${Object.entries(siege).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`${esc(n)} ${c}`).join(', ')}. Diese Partien zählen nicht in eure Statistik.</p><div class="liste">${S.plays.slice(0,12).map(p=>`<div class="zeile"><span><strong>${esc(und(p.winners.map(i=>p.seats[i].name)))} ${p.winners.length>1?'gewinnen':'gewinnt'}</strong><small>${fmtDate(p.end)}, ${esc(und(p.seats.map(s=>s.name)))}, ${p.hand} Karten</small></span><span class="num">${p.totals.join(' : ')}</span></div>`).join('')}</div></div>`:''}</div>`;
   if(alt)$('#neuname')?.focus();
   if($('#help'))$('#help').onchange=e=>k.help=e.target.checked;
@@ -1288,6 +1304,29 @@ const KN=['Leere','Goldstein','Zwei Fächer','Drei Edelsteine','Vier Würfel','F
 /* Rückseite, die nur aufgedeckt wird, solange der Knopf gedrückt ist */
 const geheim=v=>use(null)+`<span class="vorn">${use(v)}</span>`;
 
+/* ---------- Passt alles auf den Bildschirm? ----------
+   In Safari zählt nur, was zwischen den Leisten zu sehen ist. In der App vom Home-Bildschirm stimmt die Angabe des Systems */
+const alsApp=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+const hoehe=()=>{const v=window.visualViewport;return v&&v.scale<1.05&&!alsApp?Math.min(innerHeight,v.height):innerHeight};
+let passF={};
+function messeHoehe(){
+  /* Beim Tippen verdeckt die Tastatur den Rest, dann nichts umbauen */
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&document.activeElement.type!=='checkbox')return;
+  if(!alsApp)document.documentElement.style.setProperty('--vh',hoehe()/100+'px');
+  passe($('.tisch'));passe($('.ende'));
+}
+/* Karten schrittweise verkleinern, bis nichts mehr übersteht. Am Tisch bleibt die gefundene Größe, damit sie nicht von Zug zu Zug springt */
+function passe(e){
+  if(!e||!e.offsetHeight)return;
+  const H=hoehe()+.5,tisch=e.classList.contains('tisch'),key=[Math.round(H),innerWidth,e.dataset.art].join(),setze=f=>{e.style.setProperty('--f',f);e.classList.toggle('knapp',f<1)};
+  const suche=()=>{while(e.offsetHeight>H&&f>.6){f=+(f-.05).toFixed(2);setze(f)}};
+  let f=tisch&&passF[key]||1;e.classList.remove('reihe');setze(f);suche();
+  /* Reicht das am Rundenende nicht, liegen die Karten jeder Person in einer Reihe */
+  if(!tisch&&e.offsetHeight>H){e.classList.add('reihe');f=.95;setze(f);suche()}
+  if(tisch)passF[key]=f;
+}
+['resize','orientationchange','pageshow'].forEach(n=>addEventListener(n,messeHoehe));
+window.visualViewport?.addEventListener('resize',messeHoehe);document.addEventListener('focusout',()=>setTimeout(messeHoehe,300));
 function renderTisch(el){
   const m=P.m,r=m.round,a=actor(),H=humans(),ich=sicht(),solo=ich>=0,bot=fremd(a),n=m.seats.length,ph=bot&&!['fehl','end'].includes(r.phase)?'warten':r.phase,auf=r.auf||[];
   const u=solo?ich:H[0],ord=m.seats.map((_,i)=>(u+i)%n),oben=n===2?[ord[1]]:n===3?[ord[1],ord[2]]:[ord[1],ord[2]],unten=n===4?[ord[0],ord[3]]:[ord[0]];
@@ -1327,13 +1366,13 @@ function renderTisch(el){
     return `<button class="k ${offen?'auf':''} ${wahl?'wahl':kann&&(ph!=='drawn'||auf.length)?'kann':''} ${frisch?'frisch':''}" data-a="karte" data-s="${i}" data-p="${p}" ${kann?'':'disabled'} aria-pressed="${!!wahl}" aria-label="${i===ich?'Deine Karte':'Karte von '+N(i)} ${p+1}, ${offen?KN[val]+', '+val:'verdeckt'}${mark?x.a&&!x.m&&!x.l?', am Anfang angesehen':', zuletzt '+(mark==='neu'?'ausgetauscht':mark):''}">${still?geheim(val):use(offen?val:null)}${mark?`<i class="mark">${mark}</i>`:''}${memo?`<i class="memo">${val}</i>`:''}</button>`};
   const sitz=i=>`<div class="sitz ${a===i&&ph!=='end'?'dran':''}"><p><u>${i===ich?'Du':N(i)}</u><b>${m.totals[i]}</b>${r.called===i?'<span class="rief">Cabo!</span>':P.net&&!isBot(i)&&!P.net.hier(i)?'<span>offline</span>':''}</p><div class="reihen" style="--c:${m.hand/2}">${r.hands[i].map((_,p)=>karte(i,p)).join('')}</div></div>`;
   const zieh=ph==='turn',d=r.drawn&&cv(r.drawn.c),alt=$('.tisch',el)&&!el.hidden?P.bild:null,maße=alt&&messen();
-  el.innerHTML=`<div class="tisch ${n===2?'':'eng'} ${letzter?'ruf':''}"><header><h1>${letzter?'Cabo! Letzter Zug':'Runde '+r.no}</h1>${P.net&&!P.net.verbunden?'<span class="netz" role="status">Verbinde</span>':''}<button data-a="menue" aria-haspopup="dialog">${ic('pause')}Pause</button></header>
+  el.innerHTML=`<div class="tisch ${n===2?'':'eng'} ${letzter?'ruf':''}" data-art="${n}-${m.hand}"><header><h1>${letzter?'Cabo! Letzter Zug':'Runde '+r.no}</h1>${P.net&&!P.net.verbunden?'<span class="netz" role="status">Verbinde</span>':''}<button data-a="menue" aria-haspopup="dialog">${ic('pause')}Pause</button></header>
   <div class="hand">${oben.map(sitz).join('')}</div>
   <div class="mitte"><button class="k stapel ${zieh?'kann':''}" data-a="ziehen" ${zieh?'':'disabled'} aria-label="Karte vom Stapel ziehen">${use(null)}</button>
   ${top===null?'<div class="k luecke offenk"></div>':`<button class="k offenk ${zieh?'kann':''}" data-a="offen" ${zieh?'':'disabled'} aria-label="Offene Karte nehmen: ${KN[top]}, ${top}">${use(top)}</button>`}
   ${!r.drawn?'':r.drawn.from!=='deck'||solo&&!bot?`<div class="k auf gross zugk" role="img" aria-label="${KN[d]}, ${d}">${use(d)}</div>`:bot?`<div class="k gross zugk" aria-hidden="true">${use(null)}</div>`:`<div class="k gross wahl zugk" role="img" aria-label="Gezogene Karte, verdeckt">${geheim(d)}</div>`}</div>
   <div class="see"><div class="sag" role="status"><h2>${t}</h2><p>${s}</p><div class="knoepfe">${b}</div></div><div class="hand">${unten.map(sitz).join('')}</div></div></div>`;
-  P.bild=bildVon(m,m.seats.map((_,i)=>r.hands[i].map((_,p)=>!!vorn[i][p])));bewege(alt,maße,P.bild,m);
+  passe($('.tisch',el));P.bild=bildVon(m,m.seats.map((_,i)=>r.hands[i].map((_,p)=>!!vorn[i][p])));bewege(alt,maße,P.bild,m);
 }
 /* Ansehen nur, solange der Finger auf dem Knopf liegt */
 function halt(an){
@@ -1352,14 +1391,14 @@ document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')halt(false
 function renderEnde(el){
   const m=P.m,r=m.round,z=r.res,N=m.seats.map(s=>s.name),list=m.seats.map(s=>({name:s.name,c:sC(s)})),L=m.rules.limit,cl=r.called;
   const w=m.winners.map(i=>N[i]),gl=z.ok&&!z.kami&&z.sums.some((x,i)=>i!==cl&&x===z.sums[cl]);
-  if(el.dataset.ende===m.id+r.no&&$('.ende',el))return;el.dataset.ende=m.id+r.no;tonEnde();
+  if(el.dataset.ende===m.id+r.no&&$('.ende',el))return;el.dataset.ende=m.id+r.no;tonEnde();rufZu();
   const g=N.filter((_,i)=>i!==cl&&!z.pts[i]);
   const kopf=m.over?`${esc(und(w))} ${w.length>1?'gewinnen':'gewinnt'} die Partie`:z.kami?`Kamikaze von ${esc(N[cl])}`:z.ok?`${esc(N[cl])} gewinnt die Runde`:`${esc(N[cl])} hat sich verschätzt`;
   const txt=(z.kami?`12, 12, 13 und 13: ${esc(N[cl])} bekommt 0, alle anderen 50.`:z.ok?`„Cabo!“ hat geklappt${gl?', auch bei Gleichstand':''}: 0 Punkte für ${esc(N[cl])}.`:`„Cabo!“ ging daneben: ${z.sums[cl]} und ${m.rules.penalty} Strafpunkte für ${esc(N[cl])}. ${esc(und(g))} ${g.length>1?'gewinnen':'gewinnt'} die Runde und ${g.length>1?'bekommen':'bekommt'} 0.`)+z.half.map(i=>` ${esc(N[i])} trifft genau ${L} und sinkt auf ${Math.round(L/2)}.`).join('')+` ${esc(N[tAnfang(m)])} fängt ${m.over?'bei einer Revanche':'die nächste Runde'} an.`;
   el.innerHTML=`<div class="ende">${himmel(list,L,`<div class="top"><h1>Runde ${r.no}</h1><span>${m.over?'Partie beendet':'Zwischenstand'}</span></div>`)}<div class="text"><h1>${kopf}</h1><p style="margin-top:8px">${txt}</p></div>
-  <div class="haende">${m.seats.map((s,i)=>`<div><p><b>${esc(s.name)}</b><br>Hand ${z.sums[i]}, zählt ${z.pts[i]}</p><div class="reihen" style="--c:${m.hand/2};--w:min(${m.hand===6?'12.6vw,54px':'16vw,72px'})">${r.hands[i].map(x=>x?`<div class="k" role="img" aria-label="${KN[cv(x.c)]}, ${cv(x.c)}">${use(cv(x.c))}</div>`:'<div class="k luecke"></div>').join('')}</div></div>`).join('')}</div></div>
+  <div class="haende ${m.seats.length===3?'drei':''}">${m.seats.map((s,i)=>`<div><p><b>${esc(s.name)}</b><br>Hand ${z.sums[i]}, zählt ${z.pts[i]}</p><div class="reihen" style="--c:${m.hand/2};--alle:${m.hand};--w:calc(min(${m.hand===6?m.seats.length===3?'9.2vw,54px':'12.6vw,54px':m.seats.length===3?'13.4vw,72px':'16vw,72px'})*var(--f,1))">${r.hands[i].map(x=>x?`<div class="k" role="img" aria-label="${KN[cv(x.c)]}, ${cv(x.c)}">${use(cv(x.c))}</div>`:'<div class="k luecke"></div>').join('')}</div></div>`).join('')}</div></div>
   <div class="unten"><div class="btns">${P.gast?`<p class="mut" style="flex:1">${m.over?'Eine Revanche startet':'Die nächste Runde startet'} ${esc(gastgeber(m))}.</p><button class="btn" data-a="pause">Aufstehen</button>`:m.over?`<button class="btn" data-a="lobby">Fertig</button><button class="btn main" data-a="revanche">Revanche</button>`:`<button class="btn" data-a="pause">Pause</button><button class="btn main" data-a="naechste">Runde ${r.no+1} austeilen</button>`}</div></div>`;
-  steigen(el,list,z.before,L);setTimeout(()=>steigen(el,list,m.totals,L),650);
+  passe($('.ende',el));steigen(el,list,z.before,L);setTimeout(()=>steigen(el,list,m.totals,L),650);
 }
 function blattRegeln(){
   const m=P.on&&P.m?P.m:null,h=m?m.hand:S.pick?.hand||6,R=m?m.rules:rules(),k=(...v)=>`<div style="display:flex;gap:6px">${v.map(x=>`<div class="k" style="--w:54px">${use(x)}</div>`).join('')}</div>`;
@@ -1583,6 +1622,7 @@ async function start(alt){
   if(S.view==='optionen')renderNotes();
   noteSoon();
 }
+messeHoehe();
 /* Schrift für den Ruf schon vorab laden */
 document.fonts?.load('40px "Ms Madi"').catch(()=>{});
 window.claude?.hot?.snapshot?.(()=>({e:S.e,edit:S.edit,gid:S.gid,on:P.on}));
