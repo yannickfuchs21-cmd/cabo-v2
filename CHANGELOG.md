@@ -2,6 +2,11 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.5.0 – 27.12.2026
+
+- Beim Eintragen der Punkte steht oben neben der Runde, wer anfängt
+- Karten werden sichtbar ausgeteilt, mit dem passenden Ton dazu
+
 ## 2.4.0 – 27.12.2026
 
 - Mit sechs Karten siehst du dir am Anfang drei Karten an, mit vier weiterhin zwei
