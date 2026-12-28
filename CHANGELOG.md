@@ -2,6 +2,12 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.7.0 – 28.12.2026
+
+- An mehreren Handys: Nach einer Pause treffen sich erst wieder alle in einer Lobby. Man sieht, wer da ist, und kann den Link nochmal teilen. Sind alle da, setzt das Handy des Gastgebers die Partie fort
+- Pausiert der Gastgeber, sehen das alle anderen sofort
+- Beim ersten Start warten alle zusammen, bis die Karten ausgeteilt werden
+
 ## 2.6.0 – 28.12.2026
 
 - Querformat: links die anderen und die Stapel, rechts deine Karten. Alles ist ohne Scrollen zu sehen

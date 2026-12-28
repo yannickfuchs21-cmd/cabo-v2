@@ -45,6 +45,8 @@ button{cursor:pointer;touch-action:manipulation}
 
 /* Knöpfe und Felder */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:var(--r);background:var(--soft);font-weight:600;text-decoration:none;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.paar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.paar .btn{min-height:54px}
 .btn.main{background:var(--acc);color:#fff;font-size:17px;min-height:54px}
 .btn.sun{background:var(--acc);color:#fff}
 .btn.wide{width:100%}
@@ -647,6 +649,8 @@ async function tischNetz(o){
     setze(i){o.ich=i;hallo()},
     merke(s){m=plain(s)},
     sende(s){m=plain(s);return stand(V)},
+    /* Letzten Stand noch abgeben, dann auflegen */
+    async schluss(s){m=plain(s);await stand(V);this.zu()},
     zu(){ende=true;clearInterval(takt);document.removeEventListener('visibilitychange',wach);removeEventListener('online',wach);V.forEach(v=>v.zu())}
   };
 }
@@ -818,7 +822,7 @@ const mz=(n,e,m)=>`${fmt(n,0)} ${n===1?e:m}`;
 const DEF_RULES={penalty:5,limit:100,reset:true,kamikaze:true};
 /* Lokale Fassung: speichert nur auf dem Gerät, siehe build.py */
 const LOKAL=!!window.CABO_LOKAL;
-const VERSION='2.6.0';
+const VERSION='2.7.0';
 const NEUE_APP='https://yannickfuchs21-cmd.github.io/cabo-punkte/';
 const NOTE_NAME='Cabo App-Spiele';
 const VIEWS=['punkte','statistik','archiv','spielen','optionen'];
@@ -927,7 +931,7 @@ const nextFrame=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
 
 /* ---------- Ansichten ---------- */
 function route(){let h=location.hash.slice(1);const ruf=LOKAL&&tischCode(h);h=ruf?'spielen':ALT[h]||h;S.view=VIEWS.includes(h)?h:'punkte';
-  if(P.gast&&P.gast.key!==ruf?.key)gastWeg();if(S.view!=='spielen'){P.on=false;netzZu()}if(ruf&&!P.gast)gastDa(ruf);$('#toast').hidden=true;render();scrollTo(0,0)}
+  if(P.gast&&P.gast.key!==ruf?.key)gastWeg();if(S.view!=='spielen'){P.on=false;anhalten()}if(ruf&&!P.gast)gastDa(ruf);$('#toast').hidden=true;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 /* ---------- Neue Version ----------
    Die App startet aus dem Speicher und lädt Neues im Hintergrund. Ist es da, lädt sie sich selbst neu, aber nie mitten im Spiel oder beim Eintragen */
@@ -1208,7 +1212,7 @@ async function savePlay(){
 function renderSpielen(){
   const el=$('#v-spielen'),b=document.body.classList;horche();if(P.schluss)return;b.remove('fertig');if(!P.on||!P.m||P.m.round.called===null)rufZu();
   if(P.gast&&(!P.m||!P.net||P.net.ich<0)){b.remove('spielt');P.bild=null;luftFrei();renderGast(el);return}
-  if(P.on&&P.m&&P.net?.wartet){b.remove('spielt');luftFrei();renderWarten(el);return}
+  if(P.on&&P.m&&P.net&&(P.net.wartet||P.gast&&P.m.lobby)){b.remove('spielt');P.bild=null;rufZu();luftFrei();renderWarten(el);return}
   if(!P.on||!P.m){b.remove('spielt');luftFrei();renderLobby(el);return}
   b.add('spielt');
   const r=P.m.round;
@@ -1253,7 +1257,7 @@ function pstart(){
 /* ich >= 0: Tisch für mehrere Handys eröffnen */
 async function neuePartie(o,ich=-1){
   const z=P.net&&P.m?P.m.z||0:0;P.m=tNewMatch({...o,id:uid('t'),start:nowLocal()});P.m.z=z;
-  if(ich>=0){netzZu();await netzAuf({raum:zufall(12),key:zufall(16),ich,host:true},true)}
+  if(ich>=0){netzZu();P.m.lobby='neu';await netzAuf({raum:zufall(12),key:zufall(16),ich,host:true},'neu')}
   if(P.net){P.m.wirt=P.net.ich;netzMerken()}an(true);
 }
 const frisch=()=>{P.sel=[];P.sah=false;P.mine=null};
@@ -1273,15 +1277,27 @@ const gastgeber=m=>m.seats[m.wirt]?.name||'der Tisch';
 let netzNr=0;
 async function netzAuf(o,wartet){
   const nr=++netzNr;let n;
-  const zeig=()=>{if(P.net===n&&n&&S.view==='spielen'&&P.m?.round.phase!=='end')renderSpielen()};
-  n=await tischNetz({...o,leitung:zeig,leute:()=>{if(P.net!==n||!n)return;if(n.wartet&&alleDa()){n.wartet=false;toast('Alle sind da');botSoon()}zeig();if(P.gast&&P.net.ich<0)renderSpielen()},
-    stand:m=>{if(P.net!==n||!n)return;const war=P.m,neu=!war||war.id!==m.id||war.round.no!==m.round.no;P.m=m;frisch();if(neu){clearTimeout(P.schluss);P.schluss=0;if($('#blatt').open)$('#blatt').close()}
+  const zeig=()=>{if(P.net===n&&n&&S.view==='spielen'&&(n.wartet||P.m?.lobby||P.m?.round.phase!=='end'))renderSpielen()};
+  n=await tischNetz({...o,leitung:()=>{lobbyMelden();zeig()},leute:()=>{if(P.net!==n||!n)return;if(n.wartet==='neu'&&alleDa()){losGehts();toast('Alle sind da');return}zeig();if(P.gast&&P.net.ich<0)renderSpielen()},
+    stand:m=>{if(P.net!==n||!n)return;const war=P.m,neu=!war||war.id!==m.id||war.round.no!==m.round.no||!war.lobby!==!m.lobby;P.m=m;frisch();lobbyMelden();if(neu){clearTimeout(P.schluss);P.schluss=0;if($('#blatt').open)$('#blatt').close()}
       if(P.gast)P.on=P.net.ich>=0;else if(P.on){if(m.round.phase==='end'&&m.over)partieFertig();else savePlay()}
       renderSpielen();if(neu)scrollTo(0,0);botSoon()}});
   if(nr!==netzNr){n.zu();return}
-  n.ich=o.ich;n.host=!!o.host;n.wartet=!!wartet;P.net=n;if(P.m&&!P.gast){P.m.wirt=o.ich;P.m.z=P.m.z||0;P.m.zb=P.m.zb||n.id;n.merke(P.m)}
+  n.ich=o.ich;n.host=!!o.host;n.wartet=wartet||'';P.net=n;if(P.m&&!P.gast){P.m.wirt=o.ich;P.m.z=P.m.z||0;P.m.zb=P.m.zb||n.id;n.merke(P.m)}
 }
-function netzZu(){netzNr++;if(P.net){P.net.zu();P.net=null}clearTimeout(P.schluss);P.schluss=0;P.bild=null}
+/* Lobby: Solange m.lobby gesetzt ist ('neu' oder 'weiter'), sehen alle die Wartenden statt den Tisch.
+   War die Partie nicht richtig pausiert, holt sich das Handy des Gastgebers erst den neuesten Stand und meldet dann die Lobby */
+function lobbyMelden(){
+  clearTimeout(P.melden);const n=P.net;if(!n?.wartet||P.gast||!P.m||P.m.lobby)return;
+  P.melden=setTimeout(()=>{if(P.net===n&&n.wartet&&n.verbunden&&!P.m.lobby){P.m.lobby=n.wartet;senden();savePlay();renderSpielen()}},1600);
+}
+function losGehts(){if(!P.net?.wartet||!alleDa())return;clearTimeout(P.melden);P.net.wartet='';delete P.m.lobby;an(true)}
+/* Pause am Handy des Gastgebers gilt für alle */
+function anhalten(){
+  if(!P.net||!P.m||P.gast||P.m.over){netzZu();return}
+  P.m.lobby=P.m.lobby||'weiter';P.m.z=(P.m.z||0)+1;P.m.zb=P.net.id;savePlay();netzZu(P.m);
+}
+function netzZu(letzter){netzNr++;clearTimeout(P.melden);const n=P.net;P.net=null;if(n)letzter?n.schluss(letzter):n.zu();clearTimeout(P.schluss);P.schluss=0;P.bild=null}
 /* Jeder Zug zählt den Stand hoch, der höchste gilt */
 function senden(){if(!P.net)return;P.m.z=(P.m.z||0)+1;P.m.zb=P.net.id;P.net.sende(P.m)}
 const alleDa=()=>humans().every(i=>P.net.hier(i));
@@ -1290,11 +1306,25 @@ async function einladen(){
   const url=tischLink();if(navigator.share){try{await navigator.share({text:'Komm an unseren Cabo-Tisch:',url});return}catch(e){if(e.name==='AbortError')return}}
   copy(url,'Link kopiert');
 }
+const werDa=punkte=>`<div class="liste">${humans().map(i=>{const s=P.m.seats[i],t=P.m.totals[i];return `<div class="zeile"><span class="wer"><i>${stein(sC(s))}</i><span><strong>${esc(s.name)}</strong>${punkte?`<small>${mz(t,'Punkt','Punkte')}</small>`:''}</span></span><span>${P.net.hier(i)?'ist da':'fehlt noch'}</span></div>`}).join('')}</div>`;
 function renderWarten(el){
-  const m=P.m,o=humans().filter(i=>i!==P.net.ich);
+  const m=P.m,o=humans().filter(i=>i!==P.net.ich),fehlt=o.filter(i=>!P.net.hier(i)),namen=a=>esc(und(a.map(i=>m.seats[i].name))),da=!fehlt.length&&P.net.verbunden;
+  const no=m.round.no,stand=m.round.phase==='end'?`Runde ${no} ist gespielt.`:`Ihr seid in Runde ${no}.`;
+  if(P.gast){
+    const w=esc(gastgeber(m)),neu=m.lobby==='neu';
+    el.innerHTML=`<div class="kopf"><div class="in"><h1>${neu?'Gleich geht es los':'Pause'}</h1><p>${neu?'Sobald alle da sind, werden die Karten ausgeteilt.':`${stand} ${w} startet, sobald alle da sind.`}</p></div></div>
+  <div class="in f" style="gap:22px;padding-top:22px;padding-bottom:30px">${werDa(!neu)}
+  <p class="mut" role="status">${!P.net.verbunden?'Verbindung wird aufgebaut.':'Lass die Seite offen, dann geht es hier von selbst weiter.'}</p><button class="btn" data-a="pause">Vom Tisch aufstehen</button></div>`;return;
+  }
+  if(P.net.wartet==='weiter'){
+    el.innerHTML=`<div class="kopf"><div class="in"><h1>Weiterspielen</h1><p>${stand}</p></div></div>
+  <div class="in f" style="gap:22px;padding-top:22px;padding-bottom:30px">${werDa(true)}
+  <p class="mut" role="status">${!P.net.verbunden?'Verbindung wird aufgebaut.':da?'Alle sind da. Es geht genau dort weiter, wo ihr aufgehört habt.':`${namen(fehlt)} ${fehlt.length>1?'kommen':'kommt'} über denselben Link wie beim letzten Mal zurück an den Tisch.`}</p>
+  <div class="f" style="gap:10px"><button class="btn ${da?'main':''}" data-a="losgehts" ${da?'':'disabled'}>Partie fortsetzen</button><div class="paar"><button class="btn ${da?'':'main'}" data-a="einladen">Link teilen</button><button class="btn" data-a="pause">Später spielen</button></div></div></div>`;return;
+  }
   el.innerHTML=`<div class="kopf"><div class="in"><h1>Lade ${o.length>1?'die anderen':esc(m.seats[o[0]].name)} ein</h1><p>Schick den Link, zum Beispiel über WhatsApp. Wer ihn öffnet, sitzt mit am Tisch.</p></div></div>
   <div class="in f" style="gap:22px;padding-top:22px;padding-bottom:30px"><button class="btn main" data-a="einladen">Link teilen</button>
-  <div class="liste">${humans().map(i=>`<div class="zeile"><span class="wer"><i>${stein(sC(m.seats[i]))}</i><strong>${esc(m.seats[i].name)}</strong></span><span>${P.net.hier(i)?'ist da':'fehlt noch'}</span></div>`).join('')}</div>
+  ${werDa()}
   <p class="mut" role="status">${P.net.verbunden?'Sobald alle da sind, geht es los.':'Verbindung wird aufgebaut.'}</p><button class="btn" data-a="pause">Später spielen</button></div>`;
 }
 function gastDa(ruf){
@@ -1422,6 +1452,13 @@ function halt(an){
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-h]')){e.preventDefault();halt(true)}});
 ['pointerup','pointercancel','blur','pagehide'].forEach(x=>addEventListener(x,()=>halt(false)));
 document.addEventListener('visibilitychange',()=>halt(false));
+/* Lag das Handy des Gastgebers lange weg, sammeln sich erst wieder alle in der Lobby */
+let wegSeit=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){wegSeit=Date.now();return}
+  if(!wegSeit||Date.now()-wegSeit<18e5||!P.on||!P.net||P.gast||P.net.wartet||!P.m||P.m.over)return;
+  P.net.wartet='weiter';lobbyMelden();renderSpielen();
+});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.tisch'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.closest?.('[data-h]')){e.preventDefault();halt(true)}});
 document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')halt(false)});
@@ -1456,7 +1493,7 @@ const TUT={7:'Sieh dir eine eigene Karte an.',8:'Sieh dir eine eigene Karte an.'
 function blattKarte(v){blatt('karte',bkopf(KN[v].split(',')[0])+`<div class="karteg"><img src="karten/${v}.webp" alt="Karte ${v}: ${KN[v]}" style="background:url(${MINI[v]}) center/cover"><p>${TUT[v]?`<b>${KN[v].split(', ')[1]}:</b> ${TUT[v]}`:`Zählt ${v} ${v===1?'Punkt':'Punkte'}.`}</p></div><button class="btn main" data-a="regeln">Zurück zu allen Karten</button>`);$('#blatt').scrollTop=0}
 function blattMenue(){
   const m=P.m;
-  blatt('menue',bkopf('Pause')+`<p>${m.seats.map((s,i)=>`${esc(s.name)} ${m.totals[i]}`).join(', ')}. ${P.gast?'':' Der Stand ist gesichert.'}</p><div class="liste"><button class="btn main" data-a="zu">Weiterspielen</button>${P.net?'<button class="btn" data-a="einladen">Link nochmal teilen</button>':''}<button class="btn" data-a="regeln">So geht’s</button><button class="btn" data-a="ton">${tonAn()?'Ton ausschalten':'Ton einschalten'}</button><button class="btn" data-a="pause">${P.gast?'Vom Tisch aufstehen':'Später weiterspielen'}</button></div>`);
+  blatt('menue',bkopf('Pause')+`<p>${m.seats.map((s,i)=>`${esc(s.name)} ${m.totals[i]}`).join(', ')}. ${P.gast?'':' Der Stand ist gesichert.'}</p><div class="liste"><button class="btn main" data-a="zu">Weiterspielen</button>${P.net?'<button class="btn" data-a="einladen">Link teilen</button>':''}<button class="btn" data-a="regeln">So geht’s</button><button class="btn" data-a="ton">${tonAn()?'Ton ausschalten':'Ton einschalten'}</button><button class="btn" data-a="pause">${P.gast?'Vom Tisch aufstehen':P.net?'Für alle pausieren':'Später weiterspielen'}</button></div>`);
 }
 
 /* ----- Optionen ----- */
@@ -1536,11 +1573,11 @@ const A={
   excsv(){datei('cabo-runden-'+nowLocal().slice(0,10)+'.csv',tabelle(),'text/csv')},
   async exnotiz(){const t=noteText();if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}copy(t,'Notiz-Text kopiert')},
   /* Spieltisch */
-  regeln(d,b){const z=b?.closest('#blatt')?.querySelector('.karteg');blattRegeln();if(z)$('#blatt .alle').scrollIntoView({block:'center'})},gross(d){blattKarte(+d.v)},menue(){blattMenue()},ton(){tonSchalten(!tonAn());blattMenue()},pstart,async pweiter(){const k=netzMerk(P.m);if(k)await netzAuf({...k,host:true},false);an()},
+  regeln(d,b){const z=b?.closest('#blatt')?.querySelector('.karteg');blattRegeln();if(z)$('#blatt .alle').scrollIntoView({block:'center'})},gross(d){blattKarte(+d.v)},menue(){blattMenue()},ton(){tonSchalten(!tonAn());blattMenue()},pstart,async pweiter(){const k=netzMerk(P.m);if(k){await netzAuf({...k,host:true},'weiter');lobbyMelden()}else delete P.m.lobby;an()},losgehts(){losGehts()},
   handys(d){S.pick.netz=d.v==='1';pickRe()},ichbin(d){S.pick.ich=d.id;pickRe()},einladen,platz(d){gastSitzt(+d.i)},
   gastweg(){location.hash='#punkte'},
   pende(d,b){if(!sicher(b))return;P.m=null;savePlay();renderSpielen()},
-  pause(){$('#blatt').close();if(P.gast){gastSitzt(-1);return}P.on=false;netzZu();clearTimeout(P.bot);S.pick=null;render();scrollTo(0,0)},
+  pause(){$('#blatt').close();if(P.gast){gastSitzt(-1);return}P.on=false;anhalten();clearTimeout(P.bot);S.pick=null;render();scrollTo(0,0)},
   lobby(){P.on=false;netzZu();P.m=null;S.pick=null;render();scrollTo(0,0)},
   revanche(){const m=P.m;neuePartie({seats:m.seats,hand:m.hand,help:m.help,level:m.level,rules:m.rules,first:tAnfang(m)})},
   naechste(){tNewRound(P.m);an(true)},
