@@ -2,6 +2,10 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.7.1 – 28.12.2026
+
+- iPhones mit iOS 17 oder älter: Die eigenen Karten rutschen nicht mehr unter den Bildschirmrand. Safari hat dort das Textfeld viel zu groß gezogen
+
 ## 2.7.0 – 28.12.2026
 
 - An mehreren Handys: Nach einer Pause treffen sich erst wieder alle in einer Lobby. Man sieht, wer da ist, und kann den Link nochmal teilen. Sind alle da, setzt das Handy des Gastgebers die Partie fort

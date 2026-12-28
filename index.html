@@ -72,7 +72,7 @@ input[type=file]::file-selector-button{min-height:44px;padding:0 16px;margin-rig
 .seg button[aria-pressed=true]{background:var(--weiss);color:var(--ink);box-shadow:0 1px 4px rgba(42,38,80,.16)}
 .seg button:disabled{color:var(--rand)}
 .neu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.f{display:grid;gap:8px}
+.f{display:grid;align-content:start;gap:8px}
 .f>b,.lbl{font-weight:600}
 
 /* Navigation */
@@ -266,7 +266,8 @@ body.spielt main{padding-bottom:0}
 .mitte .k:not(.stapel):not(.luecke) img{box-shadow:0 2px 3px rgba(42,38,80,.26),0 12px 22px rgba(42,38,80,.3)}
 .stapel.kann{box-shadow:none!important}
 .stapel.kann img{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc),10px 16px 24px rgba(42,38,80,.34)}
-.see{position:relative;background:rgba(255,255,255,.5);padding:18px 0 calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}
+/* Kein Grid: Safari bis iOS 17 zieht dessen Zeilen im Flex-Tisch auf die volle Tischhöhe und schiebt die Karten aus dem Bild */
+.see{position:relative;background:rgba(255,255,255,.5);padding:18px 0 calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;flex:none}.see>*{flex:none}
 .sag{padding:0 18px;min-height:134px;display:flex;flex-direction:column}
 .sag h2{font-size:21px}
 .sag p{margin:3px 0 0;font-size:16px;line-height:1.28;min-height:41px}
@@ -289,7 +290,7 @@ body.fertig{background:var(--bg)}
 .ende .sky{flex:1 0 300px;max-height:max(300px,min(calc(var(--vh)*44),360px))}
 .ende .text{padding:20px 20px 0}
 .ende .text h1{font-size:50px}
-.haende{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,172px),1fr));gap:24px 16px;padding:22px 20px 0}
+.haende{display:grid;align-content:start;flex:none;grid-template-columns:repeat(auto-fit,minmax(min(45%,172px),1fr));gap:24px 16px;padding:22px 20px 0}
 .haende p{margin-bottom:8px;line-height:1.35;font-size:15px;color:var(--mut)}
 .haende p b{font-size:17px;color:var(--ink);font-weight:600}
 .unten{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:5}
@@ -304,7 +305,7 @@ dialog[open]{animation:hoch .26s ease-out}
 .blatt{padding:22px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:22px}
 .blatt .zu{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .blatt h2{font-size:22px}
-.liste{display:grid;gap:8px}
+.liste{display:grid;align-content:start;gap:8px}
 .zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:8px 16px;border:0;border-radius:var(--r);background:var(--soft);text-align:left}
 .zeile strong{font-weight:600}
 .zeile small{display:block;color:var(--mut);font-size:14px}
@@ -822,7 +823,7 @@ const mz=(n,e,m)=>`${fmt(n,0)} ${n===1?e:m}`;
 const DEF_RULES={penalty:5,limit:100,reset:true,kamikaze:true};
 /* Lokale Fassung: speichert nur auf dem Gerät, siehe build.py */
 const LOKAL=!!window.CABO_LOKAL;
-const VERSION='2.7.0';
+const VERSION='2.7.1';
 const NEUE_APP='https://yannickfuchs21-cmd.github.io/cabo-punkte/';
 const NOTE_NAME='Cabo App-Spiele';
 const VIEWS=['punkte','statistik','archiv','spielen','optionen'];
@@ -1382,14 +1383,17 @@ function messeHoehe(){
 function passe(e){
   if(!e||!e.offsetHeight)return;
   const H=hoehe()+.5,tisch=e.classList.contains('tisch'),key=[Math.round(H),innerWidth,e.dataset.art].join(),setze=f=>{e.style.setProperty('--f',f);e.classList.toggle('knapp',f<1)};
-  const suche=()=>{while(e.offsetHeight>H&&f>.6){f=+(f-.05).toFixed(2);setze(f)}};
+  /* Nicht nur der Rahmen zählt, sondern auch, wo die untersten Karten wirklich liegen */
+  const hoch=()=>{const l=$(tisch?'.see>.hand':'.haende',e);return Math.max(e.offsetHeight,l?l.getBoundingClientRect().bottom-e.getBoundingClientRect().top:0)};
+  e.style.transform=e.style.marginBottom='';
+  const suche=()=>{while(hoch()>H&&f>.6){f=+(f-.05).toFixed(2);setze(f)}};
   let f=tisch&&passF[key]||1;e.classList.remove('reihe');setze(f);suche();
   /* Reicht das am Rundenende nicht, liegen die Karten jeder Person in einer Reihe */
-  if(!tisch&&e.offsetHeight>H){e.classList.add('reihe');f=.95;setze(f);suche()}
+  if(!tisch&&hoch()>H){e.classList.add('reihe');f=.95;setze(f);suche()}
   if(!tisch)return;
   passF[key]=f;
   /* Letzte Sicherheit: Steht der Tisch immer noch über, wird er als Ganzes verkleinert. Scrollen soll beim Spielen nie nötig sein */
-  e.style.transform=e.style.marginBottom='';const h=e.offsetHeight;
+  const h=hoch();
   if(h>H){e.style.transformOrigin='50% 0';e.style.transform=`scale(${((H-1)/h).toFixed(4)})`;e.style.marginBottom=Math.floor(H-1-h)+'px'}
   if(scrollY)scrollTo(0,0);
 }
