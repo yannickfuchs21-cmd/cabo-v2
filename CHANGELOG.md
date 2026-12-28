@@ -2,6 +2,12 @@
 
 Die mittlere Zahl steigt bei neuen Funktionen, die letzte bei Korrekturen.
 
+## 2.6.0 – 28.12.2026
+
+- Querformat: links die anderen und die Stapel, rechts deine Karten. Alles ist ohne Scrollen zu sehen
+- Der Tisch verkleinert sich immer so weit, dass er auf den Bildschirm passt
+- Neue Versionen laden sich beim Öffnen von selbst, aber nie mitten im Spiel
+
 ## 2.5.3 – 27.12.2026
 
 - Tisch und Rundenende passen auch in Safari auf kleineren iPhones ohne Scrollen auf den Bildschirm

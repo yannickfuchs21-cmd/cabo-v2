@@ -362,7 +362,27 @@ dialog{margin:auto;border-radius:18px}
 @media(max-height:760px){.kopf.mitk{padding:16px 0 18px}}
 @media(min-width:900px){.startleiste{position:static;margin:0;padding:0;background:none}}
 @media(max-height:600px){.ende.knapp .sky{flex-basis:148px;--zf:44px;--basis:78px}.ende.knapp .text h1{font-size:32px}}
-.ende.reihe .reihen{--c:var(--alle)!important;--w:calc((43vw - 24px)/var(--alle)*var(--f,1))!important}
+.ende.reihe .reihen{--c:var(--alle)!important;--w:calc((var(--halb,43vw) - 24px)/var(--alle)*var(--f,1))!important}
+/* Handy quer: links die anderen und die Stapel, rechts Ansage und eigene Karten */
+body.spielt #v-spielen:not([hidden]){display:flow-root}
+.tisch{touch-action:manipulation}body.spielt{overscroll-behavior:none}
+@media(orientation:landscape) and (max-height:520px){
+.tisch,.tisch.eng{--w:calc(min(6.4vw,calc(var(--vh)*13.6),84px)*var(--f,1));--mw:calc(min(7.4vw,calc(var(--vh)*16),92px)*var(--f,1));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;padding-left:env(safe-area-inset-left)}
+.tisch.eng{--w:calc(min(5.2vw,calc(var(--vh)*12),72px)*var(--f,1))}
+.tisch>header{grid-area:1/1}.tisch>.hand{grid-area:2/1}.tisch>.mitte{grid-area:3/1;padding:6px 14px 12px;min-height:calc(var(--mw)*1.4 + 18px)}
+.tisch>.see{grid-area:1/2/4/3;display:flex;flex-direction:column;justify-content:space-between;padding:14px env(safe-area-inset-right) calc(12px + env(safe-area-inset-bottom)) 0}
+.mitte .gross{--w:calc(var(--mw)*1.1)}
+.ende{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
+.ende .sky,.ende.knapp .sky{grid-area:1/1;height:auto;min-height:128px;max-height:none;--zf:42px;--basis:72px}.ende .luft{top:52px!important}.ende .bal{padding-block:7px 4px}
+.ende .text{grid-area:1/2;padding-top:12px!important}.ende .text h1{font-size:32px!important}.ende .text p{font-size:15px;line-height:1.32;margin-top:2px!important}
+.ende .haende,.ende.knapp .haende.drei{grid-area:2/1/3/3;max-width:none;grid-template-columns:repeat(var(--leute),minmax(0,1fr));gap:14px;padding-top:10px}
+.ende .haende .reihen{--c:var(--alle)!important;--w:calc(min((92vw/var(--leute) - 40px)/var(--alle),50px)*var(--f,1))!important}
+.unten{padding:7px 20px calc(7px + env(safe-area-inset-bottom))!important}.unten .btn{min-height:46px}
+.startleiste{position:static}
+:root{--nav:calc(57px + env(safe-area-inset-bottom))}nav a{min-height:50px;gap:3px}
+.fold{flex-direction:row}.fold .sky{flex:1;align-self:flex-start;position:sticky;top:0;height:calc(var(--vh)*100 - var(--nav));min-height:0;--zf:58px;--basis:86px}.fold #eintrag{flex:1}
+.eintrag{gap:6px;padding:7px 16px}.fld{min-height:50px;padding-block:3px}.cab{min-height:38px}.pad button{min-height:40px}.eintrag .btn.main{min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -798,7 +818,7 @@ const mz=(n,e,m)=>`${fmt(n,0)} ${n===1?e:m}`;
 const DEF_RULES={penalty:5,limit:100,reset:true,kamikaze:true};
 /* Lokale Fassung: speichert nur auf dem Gerät, siehe build.py */
 const LOKAL=!!window.CABO_LOKAL;
-const VERSION='2.5.3';
+const VERSION='2.6.0';
 const NEUE_APP='https://yannickfuchs21-cmd.github.io/cabo-punkte/';
 const NOTE_NAME='Cabo App-Spiele';
 const VIEWS=['punkte','statistik','archiv','spielen','optionen'];
@@ -909,9 +929,22 @@ const nextFrame=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
 function route(){let h=location.hash.slice(1);const ruf=LOKAL&&tischCode(h);h=ruf?'spielen':ALT[h]||h;S.view=VIEWS.includes(h)?h:'punkte';
   if(P.gast&&P.gast.key!==ruf?.key)gastWeg();if(S.view!=='spielen'){P.on=false;netzZu()}if(ruf&&!P.gast)gastDa(ruf);$('#toast').hidden=true;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
+/* ---------- Neue Version ----------
+   Die App startet aus dem Speicher und lädt Neues im Hintergrund. Ist es da, lädt sie sich selbst neu, aber nie mitten im Spiel oder beim Eintragen */
+let neuDa=false;
+function neuLaden(){
+  if(!neuDa||P.on||P.gast&&P.net?.ich>=0||S.edit||S.e?.v.some(x=>x!=='')||$('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
+  neuDa=false;try{sessionStorage.setItem('caboneu.neu','1')}catch(e){}location.reload();
+}
+if(LOKAL&&navigator.serviceWorker){
+  const sw=navigator.serviceWorker;let zuletzt=Date.now();
+  if(sw.controller)sw.addEventListener('controllerchange',()=>{neuDa=true;neuLaden()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-zuletzt<6e5)return;zuletzt=Date.now();sw.getRegistration().then(r=>r?.update()).catch(()=>{})});
+}
 const TITEL={punkte:'Punkte',statistik:'Statistik',archiv:'Archiv',spielen:'Spielen',optionen:'Optionen'};
 function render(){
   if(!S.cfgReady||!S.gamesReady)return;
+  if(neuDa)setTimeout(neuLaden,0);
   const nav=$('#nav');nav.hidden=!S.cfg||!!P.gast;
   if(P.gast){VIEWS.forEach(v=>$('#v-'+v).hidden=v!=='spielen');renderSpielen();return}
   nav.innerHTML=VIEWS.map(v=>`<a href="#${v}" ${v===S.view?'aria-current="page"':''}>${ic(v)}${TITEL[v]}</a>`).join('');
@@ -1323,9 +1356,14 @@ function passe(e){
   let f=tisch&&passF[key]||1;e.classList.remove('reihe');setze(f);suche();
   /* Reicht das am Rundenende nicht, liegen die Karten jeder Person in einer Reihe */
   if(!tisch&&e.offsetHeight>H){e.classList.add('reihe');f=.95;setze(f);suche()}
-  if(tisch)passF[key]=f;
+  if(!tisch)return;
+  passF[key]=f;
+  /* Letzte Sicherheit: Steht der Tisch immer noch über, wird er als Ganzes verkleinert. Scrollen soll beim Spielen nie nötig sein */
+  e.style.transform=e.style.marginBottom='';const h=e.offsetHeight;
+  if(h>H){e.style.transformOrigin='50% 0';e.style.transform=`scale(${((H-1)/h).toFixed(4)})`;e.style.marginBottom=Math.floor(H-1-h)+'px'}
+  if(scrollY)scrollTo(0,0);
 }
-['resize','orientationchange','pageshow'].forEach(n=>addEventListener(n,messeHoehe));
+['resize','orientationchange','pageshow'].forEach(n=>addEventListener(n,()=>{messeHoehe();setTimeout(messeHoehe,350)})); /* Safari meldet die neue Größe nach dem Drehen erst etwas später */
 window.visualViewport?.addEventListener('resize',messeHoehe);document.addEventListener('focusout',()=>setTimeout(messeHoehe,300));
 function renderTisch(el){
   const m=P.m,r=m.round,a=actor(),H=humans(),ich=sicht(),solo=ich>=0,bot=fremd(a),n=m.seats.length,ph=bot&&!['fehl','end'].includes(r.phase)?'warten':r.phase,auf=r.auf||[];
@@ -1396,7 +1434,7 @@ function renderEnde(el){
   const kopf=m.over?`${esc(und(w))} ${w.length>1?'gewinnen':'gewinnt'} die Partie`:z.kami?`Kamikaze von ${esc(N[cl])}`:z.ok?`${esc(N[cl])} gewinnt die Runde`:`${esc(N[cl])} hat sich verschätzt`;
   const txt=(z.kami?`12, 12, 13 und 13: ${esc(N[cl])} bekommt 0, alle anderen 50.`:z.ok?`„Cabo!“ hat geklappt${gl?', auch bei Gleichstand':''}: 0 Punkte für ${esc(N[cl])}.`:`„Cabo!“ ging daneben: ${z.sums[cl]} und ${m.rules.penalty} Strafpunkte für ${esc(N[cl])}. ${esc(und(g))} ${g.length>1?'gewinnen':'gewinnt'} die Runde und ${g.length>1?'bekommen':'bekommt'} 0.`)+z.half.map(i=>` ${esc(N[i])} trifft genau ${L} und sinkt auf ${Math.round(L/2)}.`).join('')+` ${esc(N[tAnfang(m)])} fängt ${m.over?'bei einer Revanche':'die nächste Runde'} an.`;
   el.innerHTML=`<div class="ende">${himmel(list,L,`<div class="top"><h1>Runde ${r.no}</h1><span>${m.over?'Partie beendet':'Zwischenstand'}</span></div>`)}<div class="text"><h1>${kopf}</h1><p style="margin-top:8px">${txt}</p></div>
-  <div class="haende ${m.seats.length===3?'drei':''}">${m.seats.map((s,i)=>`<div><p><b>${esc(s.name)}</b><br>Hand ${z.sums[i]}, zählt ${z.pts[i]}</p><div class="reihen" style="--c:${m.hand/2};--alle:${m.hand};--w:calc(min(${m.hand===6?m.seats.length===3?'9.2vw,54px':'12.6vw,54px':m.seats.length===3?'13.4vw,72px':'16vw,72px'})*var(--f,1))">${r.hands[i].map(x=>x?`<div class="k" role="img" aria-label="${KN[cv(x.c)]}, ${cv(x.c)}">${use(cv(x.c))}</div>`:'<div class="k luecke"></div>').join('')}</div></div>`).join('')}</div></div>
+  <div class="haende ${m.seats.length===3?'drei':''}" style="--leute:${m.seats.length}">${m.seats.map((s,i)=>`<div><p><b>${esc(s.name)}</b><br>Hand ${z.sums[i]}, zählt ${z.pts[i]}</p><div class="reihen" style="--c:${m.hand/2};--alle:${m.hand};--w:calc(min(${m.hand===6?m.seats.length===3?'9.2vw,54px':'12.6vw,54px':m.seats.length===3?'13.4vw,72px':'16vw,72px'})*var(--f,1))">${r.hands[i].map(x=>x?`<div class="k" role="img" aria-label="${KN[cv(x.c)]}, ${cv(x.c)}">${use(cv(x.c))}</div>`:'<div class="k luecke"></div>').join('')}</div></div>`).join('')}</div></div>
   <div class="unten"><div class="btns">${P.gast?`<p class="mut" style="flex:1">${m.over?'Eine Revanche startet':'Die nächste Runde startet'} ${esc(gastgeber(m))}.</p><button class="btn" data-a="pause">Aufstehen</button>`:m.over?`<button class="btn" data-a="lobby">Fertig</button><button class="btn main" data-a="revanche">Revanche</button>`:`<button class="btn" data-a="pause">Pause</button><button class="btn main" data-a="naechste">Runde ${r.no+1} austeilen</button>`}</div></div>`;
   passe($('.ende',el));steigen(el,list,z.before,L);setTimeout(()=>steigen(el,list,m.totals,L),650);
 }
